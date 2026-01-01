@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Winter</title>
+    <style>
+        /* ОСНОВНЫЕ СТИЛИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+            padding: 0;
+        }
+        
+        /* КОНТЕЙНЕР ИГРЫ */
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+        
+        /* СТАРТОВЫЙ ЭКРАН */
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .game-title {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #8ec5fc 0%, #e0c3fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+        
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+        
+        /* КНОПКИ */
+        .btn {
+            display: block;
+            width: 90%;
+            max-width: 300px;
+            margin: 15px auto;
+            padding: 16px 25px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            background: linear-gradient(90deg, #4a00e0 0%, #8e2de2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        
+        .btn:hover, .btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+        }
+        
+        /* ИГРОВОЙ ЭКРАН */
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        /* ШАПКА СТАТИСТИКИ */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .location {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #8ec5fc;
+            font-weight: 500;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .stat-value {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        /* СЦЕНА */
+        .scene {
+            height: 180px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+            transition: background 0.5s ease;
+        }
+        
+        /* ДИАЛОГИ */
+        .dialogue-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .character-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .character-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8ec5fc 0%, #e0c3fc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .character-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .character-mood {
+            color: #8ec5fc;
+            font-size: 0.9rem;
+        }
+        
+        /* ТЕКСТ ДИАЛОГА */
+        .dialogue-text {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            color: #f0f0f0;
+            margin-bottom: 25px;
+            min-height: 100px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ВЫБОРЫ */
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .choice-btn {
+            padding: 16px 20px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.07);
+            color: white;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .choice-btn:hover, .choice-btn:active {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+            border-color: rgba(142, 197, 252, 0.5);
+        }
+        
+        /* ПРОГРЕСС */
+        .progress-container {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a00e0 0%, #8e2de2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 10px;
+            }
+            
+            .game-title {
+                font-size: 2.2rem;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+            
+            .scene {
+                height: 150px;
+            }
+            
+            .character-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 1.7rem;
+            }
+            
+            .dialogue-text {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* СНЕГОПАД */
+        .snowflake {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 20px;
+            animation: fall linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* ЦЕНЗУРА */
+        .censored {
+            background: rgba(255, 100, 100, 0.1);
+            padding: 0 3px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #ff6666;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Снегопад -->
+        <div id="snowfall"></div>
+        
+        <!-- Стартовый экран -->
+        <div id="start-screen" class="start-screen">
+            <h1 class="game-title">❄️ THE WINTER</h1>
+            <p class="subtitle">Глава 1: Переезд</p>
+            
+            <div style="margin: 30px 0; text-align: center;">
+                <div class="character-avatar" style="margin: 0 auto 15px;">👦</div>
+                <h3 style="color: #8ec5fc; margin-bottom: 8px;">Илья</h3>
+                <p style="color: #b0b0b0; max-width: 300px;">13 лет. Вынужден переехать<br>в странную деревню</p>
+            </div>
+            
+            <button class="btn" onclick="startGame()">
+                ▶️ НАЧАТЬ ИГРУ
+            </button>
+            
+            <div style="margin-top: 20px; padding: 12px; background: rgba(255,193,7,0.1); border-radius: 8px; color: #ffc107;">
+                <small>⚠️ Ваши выборы влияют на историю</small>
+            </div>
+        </div>
+        
+        <!-- Игровой экран -->
+        <div id="game-screen" class="game-screen">
+            <!-- Шапка с локацией и статистикой -->
+            <div class="game-header">
+                <div class="location">
+                    📍 <span id="location-text">Городская квартира</span>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        😊 <span>Настр: </span>
+                        <span id="mood-value" class="stat-value">50%</span>
+                    </div>
+                    <div class="stat">
+                        👁️ <span>Интерес: </span>
+                        <span id="curiosity-value" class="stat-value">30%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Сцена -->
+            <div id="scene" class="scene"></div>
+            
+            <!-- Диалоги -->
+            <div class="dialogue-container">
+                <!-- Информация о персонаже -->
+                <div class="character-info">
+                    <div class="character-avatar" id="character-avatar">👦</div>
+                    <div>
+                        <div class="character-name" id="character-name">Илья</div>
+                        <div class="character-mood" id="character-mood">Нейтрален</div>
+                    </div>
+                </div>
+                
+                <!-- Текст диалога -->
+                <div class="dialogue-text" id="dialogue-text">
+                    Нажмите "НАЧАТЬ ИГРУ" чтобы начать историю...
+                </div>
+                
+                <!-- Выборы игрока -->
+                <div class="choices-container" id="choices-container">
+                    <!-- Варианты будут добавляться сюда -->
+                </div>
+                
+                <!-- Прогресс игры -->
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span>Глава 1: Переезд</span>
+                        <span id="scene-counter">Сцена 1/8</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================
+        // ДАННЫЕ ИГРЫ
+        // ====================
+        const gameData = {
+            currentScene: 0,
+            mood: 50,
+            curiosity: 30,
+            location: "Городская квартира",
+            
+            scenes: [
+                // Сцена 0: Вечер в городе
+                {
+                    id: 0,
+                    title: "Последний вечер",
+                    background: "linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%)",
+                    location: "Городская квартира",
+                    character: "Илья",
+                    moodTag: "Скучно",
+                    text: "Допиваю чай, листаю ленту в телефоне. Завтра контрольная по математике, а мне совсем не хочется готовиться. Родители уже неделю говорят про какой-то 'переезд в деревню'. Серьёзно? Я тут школу брошу, друзей оставлю?",
+                    choices: [
+                        { text: "Допить чай и пойти спать", nextScene: 1, effects: { mood: -5 } },
+                        { text: "Запустить TikTok, чтобы отвлечься", nextScene: 1, effects: { curiosity: 5 } },
+                        { text: "Написать друзьям в общий чат", nextScene: 1, effects: { mood: -10 } }
+                    ]
+                },
+                
+                // Сцена 1: Утро переезда
+                {
+                    id: 1,
+                    title: "Неожиданное пробуждение",
+                    background: "linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%)",
+                    location: "Комната",
+                    character: "Илья",
+                    moodTag: "Раздражён",
+                    text: "**Кто шумит в семь утра?!** Сначала подумал — соседи сверху. Ан нет, это мама упаковывает посуду в коробки. 'Вставай, Илюш! Сегодня важный день!' — говорит она слишком бодро для такого утра. Из комнаты родителей доносятся обрывки разговора: 'деревня... новый дом...'. Чёрт, неужели правда переезжаем?",
+                    choices: [
+                        { text: "Сказать: 'Мам, семь утра, можно потише?'", nextScene: 2, effects: { mood: -10 } },
+                        { text: "Укутаться в одеяло и притвориться спящим", nextScene: 2, effects: { mood: -5 } },
+                        { text: "Встать и спросить: 'Что происходит?'", nextScene: 2, effects: { mood: 5 } }
+                    ]
+                },
+                
+                // Сцена 2: Разговор с мамой
+                {
+                    id: 2,
+                    title: "Разговор на кухне",
+                    background: "linear-gradient(135deg, #ff9966 0%, #ff5e62 100%)",
+                    location: "Кухня",
+                    character: "Мама",
+                    moodTag: "Серьёзно",
+                    text: "'Илья, садись. Какао будешь?' — мама наливает кипяток, её руки слегка дрожат. 'Мы переезжаем. В деревню Пограничный. Папа там работу нашёл. И дом... старый, но хороший дом.' Я молча смотрю на неё. 'Стой. В деревню? Насовсем?' — наконец выдавливаю из себя. 'Да, сынок... Нам нужно.' 'А школа? Ребята? Что я там буду делать?' — голос предательски срывается. 'Там школа есть, маленькая, но хорошая. И новых друзей найдёшь,' — она не смотрит мне в глаза.",
+                    choices: [
+                        { text: "'Мама, вы что, с ума сошли? Мне 13!'", nextScene: 3, effects: { mood: -15, curiosity: 10 } },
+                        { text: "'Ладно... только интернет там чтоб был'", nextScene: 3, effects: { mood: -3, curiosity: 15 } },
+                        { text: "Молча встать и уйти, хлопнув дверью", nextScene: 3, effects: { mood: -20 } }
+                    ]
+                },
+                
+                // Сцена 3: В дороге
+                {
+                    id: 3,
+                    title: "Дорога в неизвестность",
+                    background: "linear-gradient(135deg, #00b4db 0%, #0083b0 100%)",
+                    location: "Машина родителей",
+                    character: "Илья",
+                    moodTag: "Скучно",
+                    text: "Городские пейзажи давно сменились полями, а теперь и лесом. Мама пытается развеселить меня рассказами про 'свежий воздух' и 'грибы-ягоды'. **Ну да, только мне грибы не особо нужны.** Папа молчит, сосредоточенно глядя на дорогу. **Кругом ни одной нормальной хаты, одни деревни да сёла.** Телефон ловит одну палку — Instagram не грузит, TikTok тоже. **Полный отстой.**",
+                    choices: [
+                        { text: "Включить музыку в наушниках на полную", nextScene: 4, effects: { mood: -10 } },
+                        { text: "Спросить: 'Пап, а там хотя бы интернет будет?'", nextScene: 4, effects: { curiosity: 10 } },
+                        { text: "Написать друзьям: 'Ребят, я в глуши, помогите'", nextScene: 4, effects: { mood: -15 } }
+                    ]
+                },
+                
+                // Сцена 4: Прибытие
+                {
+                    id: 4,
+                    title: "Пограничный",
+                    background: "linear-gradient(135deg, #56ab2f 0%, #a8e063 100%)",
+                    location: "Окраина деревни",
+                    character: "Илья",
+                    moodTag: "Шокирован",
+                    text: "'Приехали!' — мама выскакивает из машины и глубоко вдыхает воздух. **Передо мной — деревня. Не деревня, а какая-то дыра.** Домишки стоят криво, улица одна, в центре — заброшенная церковь с покосившимся крестом. 'Смотри, Илья!' — мама тычет пальцем в конец улицы. Там стоит дом. **Двухэтажный, старый, выглядит... страшновато.** Окна первого этажа заколочены досками, на крыше — дыра размером с машину. Наш 'новый дом'.",
+                    choices: [
+                        { text: "'Вы серьёзно? Тут жить можно вообще?'", nextScene: 5, effects: { mood: -20, curiosity: 15 } },
+                        { text: "'Ну... видали и получше' (с сарказмом)", nextScene: 5, effects: { curiosity: 20 } },
+                        { text: "Молча начать выгружать вещи", nextScene: 5, effects: { mood: -5 } }
+                    ]
+                },
+                
+                // Сцена 5: Перед домом
+                {
+                    id: 5,
+                    title: "Новый дом",
+                    background: "linear-gradient(135deg, #8e9eab 0%, #eef2f3 100%)",
+                    location: "Двор",
+                    character: "Илья",
+                    moodTag: "Настороже",
+                    text: "Дом стоит отдельно от других, окружённый высокими елями — как стражники. Окна первого этажа забиты досками, на крыше — та самая дыра. Ветхий забор еле держится. 'Не волнуйся,' — говорит отец, выгружая чемоданы. 'Внутри всё нормально. Прежние хозяева... давно уехали.' **Что-то в его тоне... Стоп. А почему они уехали? И почему дом пустой стоял?** Меня передёрнуло.",
+                    choices: [
+                        { text: "'Пап, а почему они уехали? Тут что, нечисто?'", nextScene: 6, effects: { curiosity: 25 } },
+                        { text: "'Может, найдём что-то поприличнее?'", nextScene: 6, effects: { mood: 5 } },
+                        { text: "Осмотреть дом — интересно же, что внутри", nextScene: 6, effects: { curiosity: 15, mood: -10 } }
+                    ]
+                },
+                
+                // Сцена 6: Первый шаг
+                {
+                    id: 6,
+                    title: "Порог",
+                    background: "linear-gradient(135deg, #434343 0%, #000000 100%)",
+                    location: "Крыльцо",
+                    character: "Илья",
+                    moodTag: "Волнуется",
+                    text: "Дверь скрипит так громко, что, кажется, её слышно на другом конце деревни. Внутри пахнет старым деревом, пылью и чем-то ещё... сладковатым, неуловимым. Мама включает свет — старая люстра мигает, затем загорается тусклым жёлтым светом. Комната огромная, пустая. Напротив — лестница на второй этаж. **И мне показалось... там в тени что-то шевельнулось.** Или это глаза устали от дороги?",
+                    choices: [
+                        { text: "Зайти внутрь — чего бояться?", nextScene: 7, effects: { curiosity: 30 } },
+                        { text: "'Я тут подышу ещё воздухом...'", nextScene: 7, effects: { mood: -20 } },
+                        { text: "Присмотреться к тени — что там может быть?", nextScene: 7, effects: { curiosity: 35, mood: -15 } }
+                    ]
+                },
+                
+                // Сцена 7: Внутри дома
+                {
+                    id: 7,
+                    title: "Новый дом",
+                    background: "linear-gradient(135deg, #3a1c71 0%, #d76d77 50%, #ffaf7b 100%)",
+                    location: "Гостиная",
+                    character: "Илья",
+                    moodTag: "Заинтригован",
+                    text: "Я стою посреди пустой комнаты. Пылинки танцуют в луче света от люстры. Где-то наверху скрипит пол. Мама что-то про ужин говорит, но её голос кажется далёким, будто из другого мира. **Я смотрю на лестницу, что ведёт во тьму второго этажа. И понимаю: этот дом... он не просто старый. Он какой-то... живой.** И знаешь что? **Мне это... нравится.** Страшно, конечно. Но и... чертовски интересно. Что ещё здесь есть? Что скрывают эти стены?",
+                    choices: [
+                        { text: "'Может, тут будет не так скучно, как думал'", nextScene: 8, effects: { curiosity: 50, mood: 20 } }
+                    ]
+                },
+                
+                // Сцена 8: Конец главы
+                {
+                    id: 8,
+                    title: "Начало",
+                    background: "linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)",
+                    location: "Новый дом",
+                    character: "Рассказчик",
+                    moodTag: "Загадочно",
+                    text: "Так началась история 13-летнего Ильи в деревне Пограничный. То, что казалось скучной ссылкой, оказалось началом чего-то большего. Дом хранит тайны. Деревня скрывает странности. А в лесу за окном... там кто-то есть. И этот кто-то ждёт. Ждёт, когда новый житель откроет глаза на настоящий мир — странный, пугающий, но безумно интересный. Это только начало...",
+                    choices: [
+                        { text: "Конец первой главы (Начать заново)", nextScene: 0, effects: { mood: 50, curiosity: 30 } }
+                    ]
+                }
+            ]
+        };
+
+        // ====================
+        // ФУНКЦИИ ИГРЫ
+        // ====================
+
+        // Начать игру
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            createSnowfall();
+            loadScene(0);
+        }
+
+        // Загрузить сцену
+        function loadScene(sceneId) {
+            const scene = gameData.scenes.find(s => s.id === sceneId);
+            if (!scene) return;
+            
+            gameData.currentScene = sceneId;
+            gameData.location = scene.location;
+            
+            // Обновляем интерфейс
+            document.getElementById('dialogue-text').innerHTML = censorText(scene.text);
+            document.getElementById('scene').style.background = scene.background;
+            document.getElementById('character-name').textContent = scene.character;
+            document.getElementById('character-mood').textContent = scene.moodTag;
+            document.getElementById('location-text').textContent = scene.location;
+            document.getElementById('scene-counter').textContent = `Сцена ${sceneId + 1}/${gameData.scenes.length}`;
+            
+            // Обновляем аватарку
+            const avatar = document.getElementById('character-avatar');
+            if (scene.character === 'Мама') {
+                avatar.textContent = '👩';
+            } else if (scene.character === 'Рассказчик') {
+                avatar.textContent = '📖';
+            } else {
+                avatar.textContent = '👦';
+            }
+            
+            // Очищаем старые выборы
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+            
+            // Добавляем новые выборы
+            scene.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.innerHTML = censorText(choice.text);
+                button.onclick = () => makeChoice(choice);
+                choicesContainer.appendChild(button);
+            });
+            
+            // Обновляем прогресс
+            const progress = ((sceneId + 1) / gameData.scenes.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            
+            // Сохраняем игру
+            saveGame();
+        }
+
+        // Сделать выбор
+        function makeChoice(choice) {
+            // Применяем эффекты
+            if (choice.effects) {
+                if (choice.effects.mood) gameData.mood += choice.effects.mood;
+                if (choice.effects.curiosity) gameData.curiosity += choice.effects.curiosity;
+                
+                // Ограничиваем значения
+                gameData.mood = Math.max(0, Math.min(100, gameData.mood));
+                gameData.curiosity = Math.max(0, Math.min(100, gameData.curiosity));
+                
+                updateStats();
+            }
+            
+            // Переходим к следующей сцене
+            if (choice.nextScene !== undefined) {
+                setTimeout(() => loadScene(choice.nextScene), 100);
+            }
+        }
+
+        // Обновить статистику
+        function updateStats() {
+            document.getElementById('mood-value').textContent = gameData.mood + '%';
+            document.getElementById('curiosity-value').textContent = gameData.curiosity + '%';
+            
+            // Цвет настроения
+            const moodElement = document.getElementById('mood-value');
+            if (gameData.mood < 20) {
+                moodElement.style.color = '#ff5858';
+            } else if (gameData.mood < 40) {
+                moodElement.style.color = '#f09819';
+            } else if (gameData.mood < 60) {
+                moodElement.style.color = '#ffd700';
+            } else if (gameData.mood < 80) {
+                moodElement.style.color = '#56ab2f';
+            } else {
+                moodElement.style.color = '#2ecc71';
+            }
+        }
+
+        // Цензура текста
+        function censorText(text) {
+            const censorMap = {
+                'блин': 'бл***',
+                'чёрт': 'ч***',
+                'дерьмо': 'д****о',
+                'жопа': 'ж***',
+                'пиздец': 'п****ц',
+                'охренеть': 'охр****ь',
+                'ебать': 'еб**ь',
+                'сука': 'с***',
+                'блять': 'бл***ь'
+            };
+            
+            let result = text;
+            for (const [bad, censored] of Object.entries(censorMap)) {
+                const regex = new RegExp(bad, 'gi');
+                result = result.replace(regex, `<span class="censored">${censored}</span>`);
+            }
+            
+            // Заменяем жирный текст
+            result = result.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            return result;
+        }
+
+        // Создать снегопад
+        function createSnowfall() {
+            const container = document.getElementById('snowfall');
+            if (!container) return;
+            
+            for (let i = 0; i < 30; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = `${Math.random() * 100}%`;
+                snowflake.style.animationDuration = `${5 + Math.random() * 10}s`;
+                snowflake.style.animationDelay = `${Math.random() * 5}s`;
+                snowflake.style.fontSize = `${10 + Math.random() * 15}px`;
+                snowflake.style.opacity = `${0.2 + Math.random() * 0.5}`;
+                container.appendChild(snowflake);
+            }
+        }
+
+        // Сохранить игру
+        function saveGame() {
+            try {
+                localStorage.setItem('thewinter_save', JSON.stringify(gameData));
+            } catch (e) {
+                console.log('Не удалось сохранить игру');
+            }
+        }
+
+        // Загрузить сохранение
+        function loadSave() {
+            try {
+                const save = localStorage.getItem('thewinter_save');
+                if (save) {
+                    const parsed = JSON.parse(save);
+                    Object.assign(gameData, parsed);
+                    updateStats();
+                    return true;
+                }
+            } catch (e) {
+                console.log('Не удалось загрузить сохранение');
+            }
+            return false;
+        }
+
+        // Инициализация игры
+        function initGame() {
+            // Загружаем сохранение
+            if (loadSave()) {
+                document.getElementById('start-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'flex';
+                createSnowfall();
+                loadScene(gameData.currentScene);
+            }
+            
+            // Для мобильных устройств
+            document.addEventListener('touchstart', function() {}, {passive: true});
+        }
+
+        // Запускаем игру при загрузке
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
