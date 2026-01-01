@@ -1,2 +1,4 @@
-# The-Winter
-Игра в которой тебе надо делать важный выбор все зависит от тебя
+Repository name: thewinter-game
+Description: Игра The Winter
+Public: ✅ (бесплатно)
+Initialize with README: ✅
